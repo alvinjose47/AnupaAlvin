@@ -3,7 +3,7 @@
    ============================================================ */
 
 // Paste your NEW Google Apps Script "Web app URL" for the betrothal here
-const RSVP_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
+const RSVP_URL = "https://script.google.com/macros/s/AKfycbyE3qhesw5NUFnjEjOUz_tEMOa0oJ9XFxrRXxjFQi64tc256WYhvaFDtb_XbiT1GafbBg/exec";
 
 // Betrothal: 9 Jan 2027, 12:00 PM India time
 const EVENT_DATE = new Date("2027-01-09T12:00:00+05:30");
