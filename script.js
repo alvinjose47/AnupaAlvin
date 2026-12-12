@@ -2,14 +2,17 @@
    SETTINGS — edit these if anything changes
    ============================================================ */
 
-// Paste your Google Apps Script "Web app URL" here (see SETUP-GUIDE.md, Step 2)
-const RSVP_URL = "https://script.google.com/macros/s/AKfycbyE3qhesw5NUFnjEjOUz_tEMOa0oJ9XFxrRXxjFQi64tc256WYhvaFDtb_XbiT1GafbBg/exec";
+// Paste your NEW Google Apps Script "Web app URL" for the betrothal here
+const RSVP_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
 
-// Wedding start: 25 Jan 2027, 3:00 PM India time
-const WEDDING_DATE = new Date("2027-01-25T15:00:00+05:30");
+// Betrothal: 9 Jan 2027, 12:00 PM India time
+const EVENT_DATE = new Date("2027-01-09T12:00:00+05:30");
 
-// Church location (same place for Holy Mass and Reception)
-const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
+// Google Maps links
+const MAPS = {
+  church: "https://maps.app.goo.gl/1y26zpuGNS3nuqux5", // St. Joseph's Church, Alanallur
+  hall: "https://maps.app.goo.gl/TyEhA7SkssLuiUXJ7",   // Crown Auditorium, Alanallur
+};
 
 /* ============================================================ */
 
@@ -25,7 +28,7 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
   const done = document.getElementById("countdown-done");
 
   function tick() {
-    const diff = WEDDING_DATE - new Date();
+    const diff = EVENT_DATE - new Date();
     if (diff <= 0) {
       box.hidden = true;
       done.hidden = false;
@@ -69,27 +72,30 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
   items.forEach((i) => io.observe(i));
 })();
 
-/* ---------- Map, directions & QR code ---------- */
-(function venue() {
-  document.getElementById("directions").href = MAP_LINK;
-  const qr =
-    "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&color=9c5864&data=" +
-    encodeURIComponent(MAP_LINK);
-  document.getElementById("qr").src = qr;
-  document.getElementById("qr-download").href = qr + "&format=png";
+/* ---------- Directions & QR codes (one per venue) ---------- */
+(function venues() {
+  const qrUrl = (link) =>
+    "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&color=2f3e5c&data=" +
+    encodeURIComponent(link);
+
+  Object.entries(MAPS).forEach(([key, link]) => {
+    document.querySelectorAll(`[data-dir="${key}"]`).forEach((a) => (a.href = link));
+    document.querySelectorAll(`[data-map="${key}"]`).forEach((img) => (img.src = qrUrl(link)));
+    document.querySelectorAll(`[data-save="${key}"]`).forEach((a) => (a.href = qrUrl(link) + "&format=png"));
+  });
 })();
 
 /* ---------- Add to calendar ---------- */
 (function calendar() {
-  const title = "Wedding of Alvin & Anupa";
+  const title = "Betrothal of Anupa & Alvin";
   const details =
-    "3:00 PM Holy Mass at St. Joseph's Church, Besleham\n" +
-    "6:30 PM Reception at St. Joseph's Church Parish Hall\n\n" +
-    "Directions: " + MAP_LINK;
-  const location = "St. Joseph's Church, Besleham, Karukutty, Angamaly, Kerala";
-  // 3:00 PM – 10:00 PM IST, written in UTC
-  const start = "20270125T093000Z";
-  const end = "20270125T163000Z";
+    "12:00 PM Betrothal Ceremony at St. Joseph's Syro-Malabar Church, Alanallur\n" +
+    "12:30 PM Lunch at Crown Auditorium, Alanallur\n\n" +
+    "Church: " + MAPS.church + "\nAuditorium: " + MAPS.hall;
+  const location = "St. Joseph's Syro-Malabar Church, Alanallur, Kerala";
+  // 12:00 PM – 3:00 PM IST, written in UTC
+  const start = "20270109T063000Z";
+  const end = "20270109T093000Z";
 
   document.getElementById("gcal").href =
     "https://calendar.google.com/calendar/render?action=TEMPLATE" +
@@ -103,9 +109,9 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Alvin & Anupa//Wedding//EN",
+      "PRODID:-//Anupa & Alvin//Betrothal//EN",
       "BEGIN:VEVENT",
-      "UID:alvin-anupa-wedding-20270125",
+      "UID:anupa-alvin-betrothal-20270109",
       "DTSTAMP:20261212T000000Z",
       "DTSTART:" + start,
       "DTEND:" + end,
@@ -115,7 +121,7 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
       "BEGIN:VALARM",
       "TRIGGER:-P1D",
       "ACTION:DISPLAY",
-      "DESCRIPTION:Wedding of Alvin & Anupa tomorrow",
+      "DESCRIPTION:Betrothal of Anupa & Alvin tomorrow",
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR",
@@ -123,7 +129,7 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Alvin-Anupa-Wedding.ics";
+    a.download = "Anupa-Alvin-Betrothal.ics";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -138,7 +144,6 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
   const btn = document.getElementById("rsvp-btn");
   const guestsWrap = document.getElementById("guests-wrap");
 
-  // Hide "number of guests" if they say No
   form.querySelectorAll('input[name="attending"]').forEach((r) =>
     r.addEventListener("change", () => {
       guestsWrap.hidden = form.attending.value === "No";
@@ -160,13 +165,14 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
     if (form.website.value) return; // spam bot
 
     if (!RSVP_URL.startsWith("https://script.google.com/")) {
-      return show("RSVP is not connected yet. (Add your Google Script URL in js/script.js.)", "err");
+      return show("RSVP is not connected yet. (Add your Google Script URL in script.js.)", "err");
     }
 
     const data = new URLSearchParams({
       name,
       attending,
       guests: attending === "Yes" ? form.guests.value : "0",
+      message: form.message.value.trim(),
     });
 
     btn.disabled = true;
@@ -177,8 +183,8 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
       guestsWrap.hidden = false;
       show(
         attending === "Yes"
-          ? "Thank you, " + name + "! We can't wait to celebrate with you. 💐"
-          : "Thank you, " + name + ". You'll be missed — thank you for your blessings. 🤍",
+          ? "Thank you, " + name + "! We look forward to seeing you. 💍"
+          : "Thank you, " + name + ". You'll be missed — thank you for your prayers. 🤍",
         "ok"
       );
     } catch (err) {
@@ -195,7 +201,6 @@ const MAP_LINK = "https://maps.app.goo.gl/5GnF8K7akxqQ3Lb17";
   const audio = document.getElementById("music");
   const btn = document.getElementById("music-btn");
 
-  // Show the button only when music.mp3 exists
   audio.addEventListener("loadedmetadata", () => (btn.hidden = false));
   audio.volume = 0.5;
 
